@@ -5047,7 +5047,7 @@
 "SettingsKeywordsLogOut" = "log out, sign out, exit";
 "SettingsKeywordsShortcuts" = "hotkeys, shortcuts, keyboard, keys, keybindings";
 "SettingsSearchEmpty" = "Start typing to find a setting";
-"MenuHiddenChats" = "Hidden Chats";
 "HiddenChats" = "Hidden Chats";
 "ChatListContextHide" = "Hide";
 "ChatListContextUnhide" = "Unhide";
+"InstallAppIosHint" = "Tap Share: in Chrome it is in the address bar, in Safari it is at the bottom or under the ••• button. Then choose \"Add to Home Screen\".";

@@ -4,7 +4,7 @@ import { getActions, withGlobal } from '../../../global';
 import type { ApiUser } from '../../../api/types';
 import type { GlobalState } from '../../../global/types';
 import type { ThemeKey } from '../../../types';
-import { LeftColumnContent, SettingsScreens } from '../../../types';
+import { SettingsScreens } from '../../../types';
 
 import {
   BETA_CHANGELOG_URL,
@@ -16,10 +16,9 @@ import {
 import {
   selectOldWalletBotId, selectTabState, selectTheme, selectUser,
 } from '../../../global/selectors';
-import { selectHiddenChatsFolder } from '../../../global/selectors/hiddenChats';
 import { selectPremiumLimit } from '../../../global/selectors/limits';
-import { selectStoryRibbonPeerIds } from '../../../global/selectors/storyRibbon';
 import { IS_MULTIACCOUNT_SUPPORTED, IS_TAURI } from '../../../util/browser/globalEnvironment';
+import { IS_IOS, IS_PWA } from '../../../util/browser/windowEnvironment';
 import { getPromptInstall } from '../../../util/installPrompt';
 import { switchPermanentWebVersion } from '../../../util/permanentWebVersion';
 import { getSystemTheme } from '../../../util/systemTheme';
@@ -55,7 +54,6 @@ type StateProps = {
   hasPasscode?: boolean;
   isWalletAvailable?: boolean;
   oldWalletBotId?: string;
-  hasHiddenChats?: boolean;
 } & Pick<GlobalState, 'currentUserId' | 'archiveSettings'>;
 
 const LeftSideMenuItems = ({
@@ -69,7 +67,6 @@ const LeftSideMenuItems = ({
   hasPasscode,
   isWalletAvailable,
   oldWalletBotId,
-  hasHiddenChats,
   onSelectArchived,
   onSelectContacts,
   onSelectSettings,
@@ -82,10 +79,13 @@ const LeftSideMenuItems = ({
     setSharedSettingOption,
     openSettingsScreen,
     openWalletModal,
-    openLeftColumnContent,
   } = getActions();
   const lang = useLang();
   const [isSwitchToWebKDialogOpen, openSwitchToWebKDialog, closeSwitchToWebKDialog] = useFlag();
+  const [isIosInstallDialogOpen, openIosInstallDialog, closeIosInstallDialog] = useFlag();
+
+  // iOS browsers have no install prompt, so the app is added to the home screen by hand
+  const canShowIosInstallHint = IS_IOS && !IS_PWA;
 
   const withOtherVersions = !IS_TAURI && (window.location.hostname === PRODUCTION_HOSTNAME || IS_TEST);
 
@@ -95,10 +95,6 @@ const LeftSideMenuItems = ({
 
   const handleOpenWallet = useLastCallback(() => {
     openWalletModal();
-  });
-
-  const handleSelectHiddenChats = useLastCallback(() => {
-    openLeftColumnContent({ contentKey: LeftColumnContent.HiddenChats });
   });
 
   const handleDarkModeToggle = useLastCallback((e: React.SyntheticEvent<HTMLElement>) => {
@@ -141,14 +137,6 @@ const LeftSideMenuItems = ({
           />
           <MenuSeparator />
         </>
-      )}
-      {hasHiddenChats && (
-        <MenuItem
-          icon="eye-crossed"
-          onClick={handleSelectHiddenChats}
-        >
-          {lang('MenuHiddenChats')}
-        </MenuItem>
       )}
       <MenuItem
         icon="group"
@@ -194,10 +182,10 @@ const LeftSideMenuItems = ({
           noAnimation
         />
       </MenuItem>
-      {canInstall && (
+      {(canInstall || canShowIosInstallHint) && (
         <MenuItem
           icon="install"
-          onClick={getPromptInstall()}
+          onClick={canInstall ? getPromptInstall() : openIosInstallDialog}
         >
           {lang('MenuInstallApp')}
         </MenuItem>
@@ -233,6 +221,15 @@ const LeftSideMenuItems = ({
         </NestedMenuItem>
       )}
       <ConfirmDialog
+        isOpen={isIosInstallDialogOpen}
+        title={lang('MenuInstallApp')}
+        text={lang('InstallAppIosHint')}
+        confirmLabel={lang('OK')}
+        isOnlyConfirm
+        confirmHandler={closeIosInstallDialog}
+        onClose={closeIosInstallDialog}
+      />
+      <ConfirmDialog
         isOpen={isSwitchToWebKDialogOpen}
         title={lang('MenuSwitchToK')}
         text={lang('PasscodeSwitchToKInfo')}
@@ -263,7 +260,6 @@ export default memo(withGlobal<OwnProps>(
       hasPasscode: global.passcode.hasPasscode,
       isWalletAvailable: Boolean(global.appConfig.isWalletAvailable),
       oldWalletBotId: selectOldWalletBotId(global),
-      hasHiddenChats: Boolean(selectHiddenChatsFolder(global) || selectStoryRibbonPeerIds(global, true).length),
     };
   },
 )(LeftSideMenuItems));

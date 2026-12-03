@@ -14,12 +14,15 @@ import {
   selectTabState,
   selectTheme,
 } from '../../../global/selectors';
+import { selectHiddenChatsFolder } from '../../../global/selectors/hiddenChats';
 import { selectSharedSettings } from '../../../global/selectors/sharedState';
+import { selectStoryRibbonPeerIds } from '../../../global/selectors/storyRibbon';
 import { IS_TAURI } from '../../../util/browser/globalEnvironment';
 import { IS_MAC_OS } from '../../../util/browser/windowEnvironment';
 import buildClassName from '../../../util/buildClassName';
 import captureEscKeyListener from '../../../util/captureEscKeyListener';
 import { formatDateTime, secondsToDate } from '../../../util/localization/dateFormat';
+import stopEvent from '../../../util/stopEvent';
 
 import useAppLayout from '../../../hooks/useAppLayout';
 import useConnectionStatus from '../../../hooks/useConnectionStatus';
@@ -27,6 +30,7 @@ import useKeyboardShortcutHint from '../../../hooks/useKeyboardShortcutHint';
 import useKeyboardShortcuts from '../../../hooks/useKeyboardShortcuts';
 import useLang from '../../../hooks/useLang';
 import useLastCallback from '../../../hooks/useLastCallback';
+import useLongPress from '../../../hooks/useLongPress';
 
 import Icon from '../../common/icons/Icon';
 import MainMenuDropdown from '../../common/MainMenuDropdown';
@@ -58,6 +62,7 @@ type StateProps = {
   theme: ThemeKey;
   isMessageListOpen: boolean;
   currentUserId?: string;
+  hasHiddenChats?: boolean;
   isConnectionStatusMinimized?: boolean;
   areChatsLoaded?: boolean;
   hasPasscode?: boolean;
@@ -69,6 +74,7 @@ const CLEAR_DATE_SEARCH_PARAM = { date: undefined };
 const CLEAR_CHAT_SEARCH_PARAM = { id: undefined };
 
 const IS_WITH_WINDOW_BUTTONS = IS_TAURI && IS_MAC_OS;
+const HIDDEN_CHATS_LONG_PRESS_MS = 500;
 
 const LeftMainHeader = ({
   shouldHideSearch,
@@ -78,6 +84,7 @@ const LeftMainHeader = ({
   searchQuery,
   isLoading,
   currentUserId,
+  hasHiddenChats,
   shouldSkipTransition,
   globalSearchChatId,
   searchDate,
@@ -104,6 +111,7 @@ const LeftMainHeader = ({
     searchMessagesGlobal,
     closeForumPanel,
     openChat,
+    openLeftColumnContent,
   } = getActions();
 
   const lang = useLang();
@@ -191,6 +199,29 @@ const LeftMainHeader = ({
 
   const handleOpenSavedMessages = useLastCallback(() => {
     openChat({ id: currentUserId, shouldReplaceHistory: true });
+  });
+
+  // Hidden chats have no visible entry point: holding the Saved Messages button opens them
+  const handleOpenHiddenChats = useLastCallback(() => {
+    openLeftColumnContent({ contentKey: LeftColumnContent.HiddenChats });
+  });
+
+  const {
+    onMouseDown: handleSavedMessagesMouseDown,
+    onMouseUp: handleSavedMessagesMouseUp,
+    onMouseLeave: handleSavedMessagesMouseLeave,
+    onTouchStart: handleSavedMessagesTouchStart,
+    onTouchEnd: handleSavedMessagesTouchEnd,
+  } = useLongPress({
+    onClick: handleOpenSavedMessages,
+    onStart: hasHiddenChats ? handleOpenHiddenChats : undefined,
+    onEnd: hasHiddenChats ? undefined : handleOpenSavedMessages,
+    threshold: HIDDEN_CHATS_LONG_PRESS_MS,
+  });
+
+  // Mouse and touch presses go through the long press handlers, so only keyboard clicks remain, without a click count
+  const handleSavedMessagesKeyboardClick = useLastCallback((e: React.MouseEvent) => {
+    if (e.detail === 0) handleOpenSavedMessages();
   });
 
   const handleSearchEnter = useLastCallback(() => {
@@ -288,16 +319,25 @@ const LeftMainHeader = ({
           />
         </SearchInput>
         {currentUserId && (
-          <Button
-            round
-            ripple={!isMobile}
-            size="smaller"
-            color="translucent"
-            ariaLabel={lang('SavedMessages')}
-            onClick={handleOpenSavedMessages}
+          <div
             className="extra-spacing"
-            iconName="saved-messages"
-          />
+            onMouseDown={handleSavedMessagesMouseDown}
+            onMouseUp={handleSavedMessagesMouseUp}
+            onMouseLeave={handleSavedMessagesMouseLeave}
+            onTouchStart={handleSavedMessagesTouchStart}
+            onTouchEnd={handleSavedMessagesTouchEnd}
+          >
+            <Button
+              round
+              ripple={!isMobile}
+              size="smaller"
+              color="translucent"
+              ariaLabel={lang('SavedMessages')}
+              onClick={handleSavedMessagesKeyboardClick}
+              onContextMenu={stopEvent}
+              iconName="saved-messages"
+            />
+          </div>
         )}
         {hasPasscode && (
           <Button
@@ -351,6 +391,7 @@ export default memo(withGlobal<OwnProps>(
       isMessageListOpen: Boolean(selectCurrentMessageList(global)),
       isConnectionStatusMinimized,
       currentUserId: global.currentUserId,
+      hasHiddenChats: Boolean(selectHiddenChatsFolder(global) || selectStoryRibbonPeerIds(global, true).length),
       areChatsLoaded: Boolean(global.chats.listIds.active),
       hasPasscode: Boolean(global.passcode.hasPasscode),
       canSetPasscode: selectCanSetPasscode(global),

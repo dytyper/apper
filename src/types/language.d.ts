@@ -3767,10 +3767,10 @@ export interface LangPair {
   'SettingsKeywordsLogOut': undefined;
   'SettingsKeywordsShortcuts': undefined;
   'SettingsSearchEmpty': undefined;
-  'MenuHiddenChats': undefined;
   'HiddenChats': undefined;
   'ChatListContextHide': undefined;
   'ChatListContextUnhide': undefined;
+  'InstallAppIosHint': undefined;
 }
 
 export interface LangPairWithVariables<V = LangVariable> {
