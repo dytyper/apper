@@ -24,10 +24,12 @@ import {
   isChatCommunity,
   isUserOnline,
 } from '../../../global/helpers';
+import { getIsHiddenChatsFolder } from '../../../global/helpers/hiddenChats';
 import { getIsChatMuted } from '../../../global/helpers/notifications';
 import {
   selectCanAnimateInterface,
   selectChat,
+  selectChatFolder,
   selectChatFullInfo,
   selectChatLastMessageInfo,
   selectCurrentMessageList,
@@ -124,6 +126,7 @@ type StateProps = {
   orderedFolderIds?: number[];
   chatFoldersById?: Record<number, ApiChatFolder>;
   areTagsEnabled?: boolean;
+  isInHiddenChats?: boolean;
 };
 
 const AUTO_DELETE_STORY_GAP_PERCENT = 15;
@@ -163,6 +166,7 @@ const Chat = ({
   orderedFolderIds,
   chatFoldersById,
   areTagsEnabled,
+  isInHiddenChats,
   withTags,
   noCommunityChevron,
   isInCommunityPanel,
@@ -399,6 +403,7 @@ const Chat = ({
     currentUserId,
     isPreview,
     isInCommunityPanel,
+    isHidden: isInHiddenChats,
     chatReadState: readState,
     topicsReadStates,
   });
@@ -615,7 +620,7 @@ const Chat = ({
 
 export default memo(withGlobal<OwnProps>(
   (global, {
-    chatId, isSavedDialog, isPreview, withTags,
+    chatId, folderId, isSavedDialog, isPreview, withTags,
   }): Complete<StateProps> => {
     const chat = selectChat(global, chatId);
     const user = selectUser(global, chatId);
@@ -673,6 +678,8 @@ export default memo(withGlobal<OwnProps>(
       orderedFolderIds: isTagsMode ? global.chatFolders.orderedIds : undefined,
       chatFoldersById: isTagsMode ? global.chatFolders.byId : undefined,
       areTagsEnabled: areTagsEnabled && isPremium,
+      // Hidden chats are listed only among themselves, so the list tells whether the chat is hidden
+      isInHiddenChats: folderId !== undefined && getIsHiddenChatsFolder(selectChatFolder(global, folderId)),
     };
   },
 )(Chat));

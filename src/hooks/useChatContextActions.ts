@@ -32,6 +32,7 @@ const useChatContextActions = ({
   currentUserId,
   isPreview,
   isInCommunityPanel,
+  isHidden,
   chatReadState,
   topicsReadStates,
   handleDelete,
@@ -50,6 +51,7 @@ const useChatContextActions = ({
   currentUserId?: string;
   isPreview?: boolean;
   isInCommunityPanel?: boolean;
+  isHidden?: boolean;
   chatReadState?: ThreadReadState;
   topicsReadStates?: Record<number, ThreadReadState | undefined>;
   handleDelete?: NoneToVoidFunction;
@@ -66,6 +68,8 @@ const useChatContextActions = ({
     markChatUnread,
     openChatInNewTab,
     openQuickPreview,
+    hideChat,
+    unhideChat,
   } = getActions();
 
   const lang = useLang();
@@ -222,6 +226,10 @@ const useChatContextActions = ({
       ? { title: lang('Unarchive'), icon: 'unarchive', handler: () => toggleChatArchived({ id: chat.id }) }
       : { title: lang('Archive'), icon: 'archive', handler: () => toggleChatArchived({ id: chat.id }) };
 
+    const actionHide: MenuItemContextAction = isHidden
+      ? { title: lang('ChatListContextUnhide'), icon: 'eye', handler: () => unhideChat({ chatId: chat.id }) }
+      : { title: lang('ChatListContextHide'), icon: 'eye-crossed', handler: () => hideChat({ chatId: chat.id }) };
+
     const canReport = handleReport && !user && (isChatChannel(chat) || isChatGroup(chat));
     const actionReport = canReport
       ? { title: lang('ReportPeerReport'), icon: 'flag', handler: handleReport } satisfies MenuItemContextAction
@@ -239,6 +247,7 @@ const useChatContextActions = ({
       canManageListPlacement && actionPin,
       !isSelf && actionMute,
       !isSelf && !isServiceNotifications && !isInFolder && canManageListPlacement && actionArchive,
+      !isSelf && canManageListPlacement && actionHide,
       actionReport,
       actionDelete,
     ]);
@@ -246,7 +255,7 @@ const useChatContextActions = ({
     chat, isPreview, lang, isSavedDialog, isResolvedPinned, deleteTitle, handleDelete, canChangeFolder,
     handleChatFolderChange, isMuted, handleUnmute, handleMute, isInSearch, chatReadState, topicsReadStates,
     handleReport, user, folderId, isSelf, isServiceNotifications, currentUserId, isInCommunityPanel,
-    isLinkedCommunityCollapsed,
+    isLinkedCommunityCollapsed, isHidden,
   ]);
 
   return preparedActions;

@@ -14,6 +14,7 @@ import {
 import { SettingsScreens } from '../types';
 
 import { ALL_FOLDER_ID } from '../config';
+import { getIsHiddenChatsFolder } from '../global/helpers/hiddenChats';
 import { selectCanShareFolder } from '../global/selectors';
 import { MEMO_EMPTY_ARRAY } from '../util/memo';
 import { renderTextWithEntities } from '../components/common/helpers/renderTextWithEntities';
@@ -93,7 +94,7 @@ const useFolderTabs = (params: Params) => {
 
   const displayedFolders = useMemo(() => {
     return orderedFolderIds
-      ? orderedFolderIds.map((id) => {
+      ? orderedFolderIds.filter((id) => !getIsHiddenChatsFolder(chatFoldersById[id])).map((id) => {
         if (id === ALL_FOLDER_ID) {
           return allChatsFolder;
         }

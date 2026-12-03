@@ -22,6 +22,7 @@ import {
   selectTabState,
   selectTopicsInfo,
 } from '../global/selectors';
+import { selectHiddenChatsFolder } from '../global/selectors/hiddenChats';
 import { selectDraft, selectThreadReadState } from '../global/selectors/threads';
 import { areRecordsShallowEqual } from './areShallowEqual';
 import { createCallbackManager } from './callbacks';
@@ -472,6 +473,7 @@ function updateChats(
   const newNotifyExceptions = global.chats.notifyExceptionById;
   const newMessageStoresByChatId = global.messages.byChatId;
   const folderSummaries = Object.values(prepared.folderSummariesById);
+  const hiddenChatsFolderId = selectHiddenChatsFolder(global)?.id;
   const affectedFolderIds = new Set<number>();
 
   const newAllFolderListIds = global.chats.listIds.active;
@@ -565,7 +567,7 @@ function updateChats(
         });
       });
 
-      newFolderIds = buildChatFolderIds(newSummary, folderSummaries);
+      newFolderIds = buildChatFolderIds(newSummary, folderSummaries, hiddenChatsFolderId);
       newFolderIds.forEach((folderId) => {
         affectedFolderIds.add(folderId);
       });
@@ -695,8 +697,20 @@ function buildForumUnreadCounters<T extends GlobalState>(
   };
 }
 
-function buildChatFolderIds(chatSummary: ChatSummary, folderSummaries: FolderSummary[]) {
+function buildChatFolderIds(
+  chatSummary: ChatSummary, folderSummaries: FolderSummary[], hiddenChatsFolderId?: number,
+) {
+  const hiddenChatsFolderSummary = hiddenChatsFolderId !== undefined
+    ? prepared.folderSummariesById[hiddenChatsFolderId]
+    : undefined;
+  const isHidden = hiddenChatsFolderSummary && isChatInFolder(chatSummary, hiddenChatsFolderSummary);
+
   return folderSummaries.reduce<number[]>((acc, folderSummary) => {
+    // A hidden chat is listed only among hidden chats, while saved dialogs with it remain
+    if (isHidden && folderSummary !== hiddenChatsFolderSummary && folderSummary.id !== SAVED_FOLDER_ID) {
+      return acc;
+    }
+
     if (isChatInFolder(chatSummary, folderSummary)) {
       acc.push(folderSummary.id);
     }

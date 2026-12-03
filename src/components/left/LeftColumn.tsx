@@ -33,6 +33,7 @@ import useSyncEffectWithPrevDeps from '../../hooks/useSyncEffectWithPrevDeps';
 
 import Transition from '../ui/Transition';
 import ArchivedChats from './ArchivedChats.async';
+import HiddenChats from './HiddenChats';
 import LeftMain from './main/LeftMain';
 import NewChat from './newChat/NewChat.async';
 import Settings from './settings/Settings.async';
@@ -78,6 +79,9 @@ enum ContentType {
   NewGroup,
 
   NewChannel,
+
+  // eslint-disable-next-line @typescript-eslint/no-shadow
+  HiddenChats,
 }
 
 const RENDER_COUNT = Object.keys(ContentType).length / 2;
@@ -132,6 +136,9 @@ function LeftColumn({
   switch (contentKey) {
     case LeftColumnContent.Archived:
       contentType = ContentType.Archived;
+      break;
+    case LeftColumnContent.HiddenChats:
+      contentType = ContentType.HiddenChats;
       break;
     case LeftColumnContent.Settings:
       contentType = ContentType.Settings;
@@ -433,12 +440,12 @@ function LeftColumn({
 
   useEffect(
     () => {
-      const isArchived = contentKey === LeftColumnContent.Archived;
+      const isArchived = contentKey === LeftColumnContent.Archived || contentKey === LeftColumnContent.HiddenChats;
       const isChatList = contentKey === LeftColumnContent.ChatList;
       const noChatOrPanelOpen = !isChatOpen && !isChatListPanelOpen;
       // We listen for escape key only in these cases:
-      // 1. When we are in archived chats and no chat or chat-list panel is open.
-      // 2. When we are in any other screen except chat list and archived chat list.
+      // 1. When we are in archived or hidden chats and no chat or chat-list panel is open.
+      // 2. When we are in any other screen except chat list and archived or hidden chat list.
       // 3. When we are in chat list and first chat folder is active and no chat or chat-list panel is open.
       if ((isArchived && noChatOrPanelOpen) || (!isChatList && !isArchived)
         || (isFirstChatFolderActive && noChatOrPanelOpen)) {
@@ -532,6 +539,16 @@ function LeftColumn({
             isForumPanelOpen={isForumPanelOpen}
             archiveSettings={archiveSettings}
             isStoryRibbonShown={isArchivedStoryRibbonShown}
+          />
+        );
+      case ContentType.HiddenChats:
+        return (
+          <HiddenChats
+            isActive={isActive}
+            isForumPanelOpen={isForumPanelOpen}
+            foldersDispatch={foldersDispatch}
+            onReset={handleReset}
+            onTopicSearch={handleTopicSearch}
           />
         );
       case ContentType.Settings:

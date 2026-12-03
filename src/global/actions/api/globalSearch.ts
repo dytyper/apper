@@ -15,6 +15,7 @@ import { throttle } from '../../../util/schedulers';
 import { callApi } from '../../../api/gramjs';
 import { addActionHandler, getActions, getGlobal, setGlobal } from '../..';
 import { isChatChannel, isChatGroup } from '../../helpers/chats';
+import { getIsChatHidden } from '../../helpers/hiddenChats';
 import { isApiPeerChat } from '../../helpers/peers';
 import {
   addMessages,
@@ -28,6 +29,7 @@ import {
   selectChat, selectChatByUsername, selectChatMessage, selectCurrentGlobalSearchQuery, selectPeer, selectTabState,
 } from '../../selectors';
 import { selectPlaybackSource } from '../../selectors/audioPlayer';
+import { selectHiddenChatsFolder } from '../../selectors/hiddenChats';
 
 const searchThrottled = throttle((cb) => cb(), 500, false);
 
@@ -314,9 +316,15 @@ async function searchMessagesGlobal<T extends GlobalState>(global: T, params: {
     global = addMessages(global, messages);
   }
 
+  // Hidden chats stay out of the global search, unlike a search inside one of them
+  const hiddenChatsFolder = !peer ? selectHiddenChatsFolder(global) : undefined;
+  const shownMessages = hiddenChatsFolder
+    ? messages.filter(({ chatId }) => !getIsChatHidden(hiddenChatsFolder, chatId))
+    : messages;
+
   global = updateGlobalSearchResults(
     global,
-    messages,
+    shownMessages,
     totalCount,
     type,
     nextOffsetRate,

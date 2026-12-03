@@ -1,0 +1,20 @@
+@use "../../styles/mixins";
+
+.root {
+  overflow: hidden;
+  height: 100%;
+
+  @include mixins.without-glass {
+    background: var(--color-background);
+  }
+
+  :global(.left-header) {
+    position: relative;
+    z-index: var(--z-left-header);
+  }
+}
+
+.chatListWrapper {
+  position: relative;
+  height: calc(100% - var(--column-header-height));
+}

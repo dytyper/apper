@@ -4,7 +4,7 @@ import { getActions, withGlobal } from '../../../global';
 import type { ApiUser } from '../../../api/types';
 import type { GlobalState } from '../../../global/types';
 import type { AnimationLevel, ThemeKey } from '../../../types';
-import { SettingsScreens } from '../../../types';
+import { LeftColumnContent, SettingsScreens } from '../../../types';
 
 import {
   ANIMATION_LEVEL_MAX,
@@ -25,6 +25,7 @@ import {
 import {
   selectOldWalletBotId, selectTabState, selectTheme, selectUser,
 } from '../../../global/selectors';
+import { selectHiddenChatsFolder } from '../../../global/selectors/hiddenChats';
 import { selectPremiumLimit } from '../../../global/selectors/limits';
 import { selectSharedSettings } from '../../../global/selectors/sharedState';
 import { IS_MULTIACCOUNT_SUPPORTED, IS_TAURI } from '../../../util/browser/globalEnvironment';
@@ -66,6 +67,7 @@ type StateProps = {
   hasPasscode?: boolean;
   isWalletAvailable?: boolean;
   oldWalletBotId?: string;
+  hasHiddenChats?: boolean;
 } & Pick<GlobalState, 'currentUserId' | 'archiveSettings'>;
 
 const LeftSideMenuItems = ({
@@ -80,6 +82,7 @@ const LeftSideMenuItems = ({
   hasPasscode,
   isWalletAvailable,
   oldWalletBotId,
+  hasHiddenChats,
   onSelectArchived,
   onSelectContacts,
   onSelectSettings,
@@ -97,6 +100,7 @@ const LeftSideMenuItems = ({
     openChatWithInfo,
     openSettingsScreen,
     openWalletModal,
+    openLeftColumnContent,
   } = getActions();
   const lang = useLang();
   const [isSwitchToWebKDialogOpen, openSwitchToWebKDialog, closeSwitchToWebKDialog] = useFlag();
@@ -122,6 +126,10 @@ const LeftSideMenuItems = ({
 
   const handleSelectSaved = useLastCallback(() => {
     openChat({ id: currentUserId, shouldReplaceHistory: true });
+  });
+
+  const handleSelectHiddenChats = useLastCallback(() => {
+    openLeftColumnContent({ contentKey: LeftColumnContent.HiddenChats });
   });
 
   const handleDarkModeToggle = useLastCallback((e: React.SyntheticEvent<HTMLElement>) => {
@@ -210,6 +218,14 @@ const LeftSideMenuItems = ({
           {archivedUnreadChatsCount > 0 && (
             <div className="right-badge">{archivedUnreadChatsCount}</div>
           )}
+        </MenuItem>
+      )}
+      {hasHiddenChats && (
+        <MenuItem
+          icon="eye-crossed"
+          onClick={handleSelectHiddenChats}
+        >
+          {lang('MenuHiddenChats')}
         </MenuItem>
       )}
       <MenuItem
@@ -345,6 +361,7 @@ export default memo(withGlobal<OwnProps>(
       hasPasscode: global.passcode.hasPasscode,
       isWalletAvailable: Boolean(global.appConfig.isWalletAvailable),
       oldWalletBotId: selectOldWalletBotId(global),
+      hasHiddenChats: Boolean(selectHiddenChatsFolder(global)),
     };
   },
 )(LeftSideMenuItems));

@@ -511,6 +511,12 @@ export interface ActionPayloads {
   markChatMessagesRead: { id: string };
   loadChatFolders: undefined;
   loadRecommendedChatFolders: undefined;
+  hideChat: {
+    chatId: string;
+  } & WithTabId;
+  unhideChat: {
+    chatId: string;
+  };
   editChatFolder: {
     id: number;
     folderUpdate: Omit<ApiChatFolder, 'id' | 'description' | 'emoticon'>;

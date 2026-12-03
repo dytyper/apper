@@ -5,15 +5,19 @@ import {
 } from '../../../lib/teact/teact';
 import { getActions, getGlobal, withGlobal } from '../../../global';
 
-import type { ApiMessage, ApiMessageSearchContext, ApiSponsoredPeer } from '../../../api/types';
+import type {
+  ApiChatFolder, ApiMessage, ApiMessageSearchContext, ApiSponsoredPeer,
+} from '../../../api/types';
 import { LoadMoreDirection } from '../../../types';
 
 import { ALL_FOLDER_ID, GLOBAL_SUGGESTED_CHANNELS_ID } from '../../../config';
 import {
   isChatChannel,
 } from '../../../global/helpers';
+import { getIsChatHidden } from '../../../global/helpers/hiddenChats';
 import { filterPeersByQuery } from '../../../global/helpers/peers';
 import { selectSimilarChannelIds, selectTabState } from '../../../global/selectors';
+import { selectHiddenChatsFolder } from '../../../global/selectors/hiddenChats';
 import buildClassName from '../../../util/buildClassName';
 import { getOrderedIds } from '../../../util/folderManager';
 import { unique } from '../../../util/iteratees';
@@ -67,6 +71,7 @@ type StateProps = {
   globalMessagesByChatId?: Record<string, { byId: Record<number, ApiMessage> }>;
   fetchingStatus?: { chats?: boolean; messages?: boolean };
   suggestedChannelIds?: string[];
+  hiddenChatsFolder?: ApiChatFolder;
 };
 
 const MIN_QUERY_LENGTH_FOR_GLOBAL_SEARCH = 4;
@@ -89,6 +94,7 @@ const ChatResults: FC<OwnProps & StateProps> = ({
   fetchingStatus,
   suggestedChannelIds,
   sponsoredPeer,
+  hiddenChatsFolder,
   onReset,
   onSearchDateSelect,
 }) => {
@@ -251,8 +257,8 @@ const ChatResults: FC<OwnProps & StateProps> = ({
     return unique([
       ...sortChatIds(localPeerIds, undefined, currentUserId ? [currentUserId] : undefined),
       ...sortChatIds(accountPeerIds || []),
-    ]);
-  }, [searchQuery, currentUserId, contactIds, accountPeerIds, isChannelList]);
+    ]).filter((id) => !getIsChatHidden(hiddenChatsFolder, id));
+  }, [searchQuery, currentUserId, contactIds, accountPeerIds, isChannelList, hiddenChatsFolder]);
 
   useHorizontalScroll(chatSelectionRef, !localResults.length || isChannelList, true);
 
@@ -265,13 +271,14 @@ const ChatResults: FC<OwnProps & StateProps> = ({
     const chatsById = getGlobal().chats.byId;
 
     const filteredIds = globalPeerIds.filter((id) => {
+      if (getIsChatHidden(hiddenChatsFolder, id)) return false;
       if (!isChannelList) return true;
       const chat = chatsById[id];
       return chat && isChatChannel(chat);
     });
 
     return sortChatIds(filteredIds, true);
-  }, [globalPeerIds, isChannelList, searchQuery]);
+  }, [globalPeerIds, isChannelList, searchQuery, hiddenChatsFolder]);
 
   const foundMessages = useMemo(() => {
     if ((!searchQuery && !searchDate) || !foundIds || foundIds.length === 0) {
@@ -528,6 +535,7 @@ export default memo(withGlobal<OwnProps>(
       fetchingStatus,
       sponsoredPeer,
       suggestedChannelIds: similarChannelIds,
+      hiddenChatsFolder: selectHiddenChatsFolder(global),
     };
   },
 )(ChatResults));

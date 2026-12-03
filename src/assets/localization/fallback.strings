@@ -5047,3 +5047,7 @@
 "SettingsKeywordsLogOut" = "log out, sign out, exit";
 "SettingsKeywordsShortcuts" = "hotkeys, shortcuts, keyboard, keys, keybindings";
 "SettingsSearchEmpty" = "Start typing to find a setting";
+"MenuHiddenChats" = "Hidden Chats";
+"HiddenChats" = "Hidden Chats";
+"ChatListContextHide" = "Hide";
+"ChatListContextUnhide" = "Unhide";

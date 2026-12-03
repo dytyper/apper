@@ -36,6 +36,7 @@ import {
   selectSettingsKeys,
   selectTopicFromMessage,
 } from '../global/selectors';
+import { selectIsChatHidden } from '../global/selectors/hiddenChats';
 import { callApi } from '../api/gramjs';
 import { IS_TAURI } from './browser/globalEnvironment';
 import { IS_SERVICE_WORKER_SUPPORTED, IS_TOUCH_ENV } from './browser/windowEnvironment';
@@ -209,7 +210,8 @@ function checkIfShouldNotify(chat: ApiChat, message: Partial<ApiMessage>) {
   const shouldSkipPinnedMessageNotification = isPinMessage && !shouldNotifyAboutPinnedMessages;
   const shouldNotifyAboutMessage = message.content?.action?.type !== 'phoneCall';
   if (shouldSkipPinnedMessageNotification || (isMuted && !shouldIgnoreMute) || !shouldNotifyAboutMessage
-    || chat.isNotJoined || !chat.isListed || selectIsChatWithSelf(global, chat.id)) {
+    || chat.isNotJoined || !chat.isListed || selectIsChatWithSelf(global, chat.id)
+    || selectIsChatHidden(global, chat.id)) {
     return false;
   }
   // On touch devices show notifications when chat is not active
