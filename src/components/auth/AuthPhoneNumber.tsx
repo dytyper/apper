@@ -6,7 +6,6 @@ import { getActions, withGlobal } from '../../global';
 import type { ApiCountryCode } from '../../api/types';
 import type { GlobalState } from '../../global/types';
 
-import { APP_NAME } from '../../config';
 import { requestMeasure } from '../../lib/fasterdom/fasterdom';
 import { IS_SAFARI, IS_TOUCH_ENV } from '../../util/browser/windowEnvironment';
 import { preloadImage } from '../../util/files';
@@ -24,7 +23,6 @@ import useLastCallback from '../../hooks/useLastCallback';
 import useMultiaccountInfo from '../../hooks/useMultiaccountInfo';
 
 import Button from '../ui/Button';
-import Checkbox from '../ui/Checkbox';
 import InputText from '../ui/InputText';
 import Loading from '../ui/Loading';
 import CountryCodeInput from './CountryCodeInput';
@@ -56,9 +54,7 @@ const AuthPhoneNumber = ({
     loadNearestCountry,
     loadCountryList,
     clearAuthErrorKey,
-    goToAuthQrCode,
     setSharedSettingOption,
-    loginWithPasskey,
   } = getActions();
 
   const {
@@ -68,8 +64,6 @@ const AuthPhoneNumber = ({
     isLoading: authIsLoading,
     errorKey,
     rememberMe,
-    isLoadingQrCode,
-    passkeyOption,
   } = auth;
 
   const lang = useLang();
@@ -211,10 +205,6 @@ const AuthPhoneNumber = ({
     parseFullNumber(shouldFixSafariAutoComplete ? `${country.countryCode} ${value}` : value);
   });
 
-  const handleKeepSessionChange = useLastCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    setAuthRememberMe({ value: e.target.checked });
-  });
-
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -229,17 +219,11 @@ const AuthPhoneNumber = ({
     }
 
     if (canSubmit) {
+      // Apper always keeps the session, while a cached choice may still turn it off
+      if (!rememberMe) setAuthRememberMe({ value: true });
       setAuthPhoneNumber({ phoneNumber: fullNumber });
     }
   }
-
-  const handleGoToAuthQrCode = useLastCallback(() => {
-    goToAuthQrCode();
-  });
-
-  const handleLoginWithPasskey = useLastCallback(() => {
-    loginWithPasskey();
-  });
 
   const isAuthReady = state === 'authorizationStateWaitPhoneNumber';
 
@@ -256,9 +240,6 @@ const AuthPhoneNumber = ({
         />
       )}
       <div className="auth-form">
-        <div id="logo" />
-        <h1>{APP_NAME}</h1>
-        <p className="note">{lang('StartText')}</p>
         <form className="form" action="" onSubmit={handleSubmit}>
           <CountryCodeInput
             id="sign-in-phone-code"
@@ -276,12 +257,6 @@ const AuthPhoneNumber = ({
             onChange={handlePhoneNumberChange}
             onPaste={IS_SAFARI ? handlePaste : undefined}
           />
-          <Checkbox
-            id="sign-in-keep-session"
-            label={lang('AuthKeepSignedIn')}
-            checked={Boolean(rememberMe)}
-            onChange={handleKeepSessionChange}
-          />
           {canSubmit && (
             isAuthReady ? (
               <Button
@@ -295,22 +270,6 @@ const AuthPhoneNumber = ({
             ) : (
               <Loading />
             )
-          )}
-          {isAuthReady && (
-            <Button
-              className="auth-button"
-              isText
-              ripple
-              isLoading={isLoadingQrCode}
-              onClick={handleGoToAuthQrCode}
-            >
-              {lang('LoginQRLogin')}
-            </Button>
-          )}
-          {passkeyOption && (
-            <Button className="auth-button" isText onClick={handleLoginWithPasskey}>
-              {lang('LoginPasskey')}
-            </Button>
           )}
           {suggestedLanguage && suggestedLanguage !== language && continueText && (
             <Button

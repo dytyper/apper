@@ -87,8 +87,18 @@
 }
 
 #auth-phone-number-form {
+  display: flex;
+  flex-direction: column;
+
+  // Auto margins center the form vertically and still let the screen scroll when it does not fit
+  .auth-form {
+    margin: auto;
+    padding-top: 1.5rem;
+  }
+
+  // Keeps room for the "Next" button, which appears once the number is complete
   .form {
-    min-height: 26.25rem;
+    min-height: 15rem;
   }
 }
 
@@ -178,7 +188,7 @@
 
     border-radius: 50%;
 
-    background-color: var(--color-telegram-blue);
+    background-color: var(--color-primary);
   }
 
   .qr-container {
