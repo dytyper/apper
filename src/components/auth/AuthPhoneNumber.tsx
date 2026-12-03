@@ -6,6 +6,7 @@ import { getActions, withGlobal } from '../../global';
 import type { ApiCountryCode } from '../../api/types';
 import type { GlobalState } from '../../global/types';
 
+import { APP_NAME } from '../../config';
 import { requestMeasure } from '../../lib/fasterdom/fasterdom';
 import { IS_SAFARI, IS_TOUCH_ENV } from '../../util/browser/windowEnvironment';
 import { preloadImage } from '../../util/files';
@@ -256,7 +257,7 @@ const AuthPhoneNumber = ({
       )}
       <div className="auth-form">
         <div id="logo" />
-        <h1>{lang('AuthTitle')}</h1>
+        <h1>{APP_NAME}</h1>
         <p className="note">{lang('StartText')}</p>
         <form className="form" action="" onSubmit={handleSubmit}>
           <CountryCodeInput
