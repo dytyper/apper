@@ -47,8 +47,6 @@ type StateProps = {
   maxFolders: number;
   maxChatLists: number;
   maxFolderInvites: number;
-  hasArchivedChats?: boolean;
-  hasArchivedStories?: boolean;
   archiveSettings: GlobalState['archiveSettings'];
   isStoryRibbonShown?: boolean;
 };
@@ -68,8 +66,6 @@ const ChatFolders = ({
   maxChatLists,
   folderInvitesById,
   maxFolderInvites,
-  hasArchivedChats,
-  hasArchivedStories,
   archiveSettings,
   isStoryRibbonShown,
   isFoldersSidebarShown,
@@ -227,7 +223,6 @@ const ChatFolders = ({
         isForumPanelOpen={isForumPanelOpen}
         foldersDispatch={foldersDispatch}
         isMainList
-        canDisplayArchive={(hasArchivedChats || hasArchivedStories) && !archiveSettings.isHidden}
         archiveSettings={archiveSettings}
         isFoldersSidebarShown={isFoldersSidebarShown}
         isStoryRibbonShown={isStoryRibbonShown}
@@ -287,16 +282,6 @@ export default memo(withGlobal<OwnProps>(
         orderedIds: orderedFolderIds,
         invites: folderInvitesById,
       },
-      chats: {
-        listIds: {
-          archived,
-        },
-      },
-      stories: {
-        orderedPeerIds: {
-          archived: archivedStories,
-        },
-      },
       archiveSettings,
     } = global;
     const { animationLevel } = selectSharedSettings(global);
@@ -311,8 +296,6 @@ export default memo(withGlobal<OwnProps>(
       unreadOnlyFolderIds,
       animationLevel,
       shouldSkipHistoryAnimations,
-      hasArchivedChats: Boolean(archived?.length),
-      hasArchivedStories: Boolean(archivedStories?.length),
       maxFolders: selectCurrentLimit(global, 'dialogFilters'),
       maxFolderInvites: selectCurrentLimit(global, 'chatlistInvites'),
       maxChatLists: selectCurrentLimit(global, 'chatlistJoined'),

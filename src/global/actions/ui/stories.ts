@@ -22,6 +22,7 @@ import {
   selectStoryListForViewer,
   selectTabState,
 } from '../../selectors';
+import { selectStoryRibbonPeerIds } from '../../selectors/storyRibbon';
 import { fetchChatByUsername } from '../api/chats';
 import { getPeerStarsForMessage } from '../api/messages';
 
@@ -127,7 +128,7 @@ addActionHandler('setStoryViewerMuted', (global, actions, payload): ActionReturn
 addActionHandler('toggleStoryRibbon', (global, actions, payload): ActionReturnType => {
   const { isShown, isArchived, tabId = getCurrentTabId() } = payload;
 
-  const orderedIds = global.stories.orderedPeerIds[isArchived ? 'archived' : 'active'];
+  const orderedIds = selectStoryRibbonPeerIds(global, isArchived);
   const hasUploads = !isArchived && Boolean(selectTabState(global, tabId).storyUploads?.length);
   if (!orderedIds?.length && !hasUploads) {
     return global;

@@ -9,6 +9,7 @@ import type { StoryUpload } from '../../types';
 
 import { ANIMATION_END_DELAY, PREVIEW_AVATAR_COUNT } from '../../config';
 import { selectIsForumPanelOpen, selectPerformanceSettingsValue, selectTabState } from '../../global/selectors';
+import { selectStoryRibbonPeerIds } from '../../global/selectors/storyRibbon';
 import { compact } from '../../util/iteratees';
 import { animateClosing, animateOpening, ANIMATION_DURATION } from './helpers/ribbonAnimation';
 import { getLastStoryUploadByPeerId, mergeStoryUploadPeerIds } from './helpers/storyUploads';
@@ -186,14 +187,14 @@ function StoryToggler({
 }
 
 export default memo(withGlobal<OwnProps>((global, { isArchived }): Complete<StateProps> => {
-  const { orderedPeerIds: { archived, active }, byPeerId } = global.stories;
+  const { byPeerId } = global.stories;
   const { storyViewer: { isRibbonShown, isArchivedRibbonShown } } = selectTabState(global);
   const isForumPanelOpen = selectIsForumPanelOpen(global);
   const withAnimation = selectPerformanceSettingsValue(global, 'storyRibbonAnimations');
 
   return {
     currentUserId: global.currentUserId!,
-    orderedPeerIds: isArchived ? archived : active,
+    orderedPeerIds: selectStoryRibbonPeerIds(global, isArchived),
     isShown: isArchived ? !isArchivedRibbonShown : !isRibbonShown,
     isForumPanelOpen,
     withAnimation,

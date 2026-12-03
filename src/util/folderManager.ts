@@ -374,12 +374,13 @@ function updateFolders(
 ) {
   const changedFolders = [];
 
-  if (isAllFolderChanged) {
-    const newListIds = global.chats.listIds.active!;
+  // Apper has no archive, so archived chats are listed in All chats as well
+  if ((isAllFolderChanged || isArchivedFolderChanged) && global.chats.listIds.active) {
+    const newListIds = global.chats.listIds.active;
     const newPinnedIds = global.chats.orderedPinnedIds.active;
 
     prepared.folderSummariesById[ALL_FOLDER_ID] = buildFolderSummaryFromMainList(
-      ALL_FOLDER_ID, newListIds, newPinnedIds,
+      ALL_FOLDER_ID, [...newListIds, ...global.chats.listIds.archived || []], newPinnedIds,
     );
 
     prevGlobal.allFolderListIds = newListIds;
@@ -642,6 +643,8 @@ function buildChatSummary<T extends GlobalState>(
   const shouldHideServiceChat = chat.id === SERVICE_NOTIFICATIONS_USER_ID && (
     !lastMessage || lastMessage.content.action?.type === 'historyClear'
   );
+  // Apper opens Saved Messages from the button next to the search instead of the chat list
+  const isSavedMessages = chat.id === global.currentUserId;
 
   const orderInAll = isCommunity && communityOrder
     ? communityOrder
@@ -654,7 +657,7 @@ function buildChatSummary<T extends GlobalState>(
     id,
     type,
     isListedInAll: Boolean(
-      !isRestricted && !isNotJoined && !migratedTo && !shouldHideServiceChat && !isRemovedFromAll
+      !isRestricted && !isNotJoined && !migratedTo && !shouldHideServiceChat && !isSavedMessages && !isRemovedFromAll
       && !(isCommunity && !isCollapsedInDialogs),
     ),
     isListedInSaved: !isRemovedFromSaved,
@@ -738,10 +741,7 @@ function isChatInFolder(
       return false;
     }
 
-    if (
-      (chatSummary.isArchived && folderSummary.id === ALL_FOLDER_ID)
-      || (!chatSummary.isArchived && folderSummary.id === ARCHIVED_FOLDER_ID)
-    ) {
+    if (!chatSummary.isArchived && folderSummary.id === ARCHIVED_FOLDER_ID) {
       return false;
     }
 
@@ -758,10 +758,6 @@ function isChatInFolder(
 
   if (folderSummary.pinnedChatIds?.has(chatId)) {
     return true;
-  }
-
-  if (folderSummary.excludeArchived && chatSummary.isArchived) {
-    return false;
   }
 
   if (folderSummary.excludeRead && !chatSummary.isUnread) {

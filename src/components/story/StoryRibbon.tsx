@@ -5,6 +5,7 @@ import type { ApiChat, ApiUser } from '../../api/types';
 import type { StoryUpload } from '../../types';
 
 import { selectCanPostOwnStories, selectTabState } from '../../global/selectors';
+import { selectStoryRibbonPeerIds } from '../../global/selectors/storyRibbon';
 import buildClassName from '../../util/buildClassName';
 import { compact } from '../../util/iteratees';
 import { getLastStoryUploadByPeerId, mergeStoryUploadPeerIds } from './helpers/storyUploads';
@@ -77,7 +78,6 @@ function StoryRibbon({
         <StoryRibbonButton
           key={peer.id}
           peer={peer}
-          isArchived={isArchived}
           stealthModeActiveUntil={stealthModeActiveUntil}
           upload={uploadByPeerId[peer.id]}
         />
@@ -88,7 +88,6 @@ function StoryRibbon({
 
 export default memo(withGlobal<OwnProps>(
   (global, { isArchived }): Complete<StateProps> => {
-    const { orderedPeerIds: { active, archived } } = global.stories;
     const usersById = global.users.byId;
     const chatsById = global.chats.byId;
 
@@ -96,7 +95,7 @@ export default memo(withGlobal<OwnProps>(
 
     return {
       currentUserId: global.currentUserId!,
-      orderedPeerIds: isArchived ? archived : active,
+      orderedPeerIds: selectStoryRibbonPeerIds(global, isArchived),
       canPostOwnStories: !isArchived && selectCanPostOwnStories(global),
       stealthModeActiveUntil: stealthMode.activeUntil,
       usersById,

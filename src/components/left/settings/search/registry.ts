@@ -284,17 +284,6 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
   ...buildEntries(SettingsScreens.Main, ['WalletMenuItem'], {
     requires: 'isWalletAvailable', icon: 'gram-filled', iconBg: 'blue',
   }),
-  ...buildEntries(SettingsScreens.Main, ['TelegramPremium'], {
-    requires: 'canBuyPremium', icon: 'star', iconBg: 'premium',
-  }),
-  ...buildEntries(SettingsScreens.Main, ['MenuStars'], { icon: 'stars-filled', iconBg: 'orange' }),
-  ...buildEntries(SettingsScreens.Main, ['GramEarnings'], { icon: 'earnings', iconBg: 'blue' }),
-  ...buildEntries(SettingsScreens.Main, ['MenuSendGift'], {
-    requires: 'isGiveawayAvailable', icon: 'gift-filled', iconBg: 'orange',
-  }),
-  ...buildEntries(SettingsScreens.Main, ['AskAQuestion'], { icon: 'support-filled', iconBg: 'red' }),
-  ...buildEntries(SettingsScreens.Main, ['MenuTelegramFaq'], { icon: 'help-filled', iconBg: 'blue' }),
-  ...buildEntries(SettingsScreens.Main, ['MenuPrivacyPolicy'], { icon: 'privacy-policy-filled', iconBg: 'green' }),
   ...buildEntries(SettingsScreens.Main, ['LogOutTitle'], {
     keywordsKey: 'SettingsKeywordsLogOut', icon: 'logout', iconBg: 'gray',
   }),

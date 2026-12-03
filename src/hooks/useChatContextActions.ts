@@ -6,7 +6,7 @@ import type { MenuItemContextAction } from '../components/ui/ListItem';
 import type { GlobalState } from '../global/types';
 import type { ThreadReadState } from '../types';
 
-import { ARCHIVED_FOLDER_ID, SERVICE_NOTIFICATIONS_USER_ID } from '../config';
+import { ARCHIVED_FOLDER_ID } from '../config';
 import {
   getCanDeleteChat, isChatArchived, isChatChannel, isChatCommunity, isChatGroup,
 } from '../global/helpers';
@@ -63,7 +63,6 @@ const useChatContextActions = ({
   const {
     toggleChatPinned,
     toggleSavedDialogPinned,
-    toggleChatArchived,
     markChatMessagesRead,
     markChatUnread,
     openChatInNewTab,
@@ -75,7 +74,6 @@ const useChatContextActions = ({
   const lang = useLang();
 
   const { isSelf } = user || {};
-  const isServiceNotifications = user?.id === SERVICE_NOTIFICATIONS_USER_ID;
 
   const linkedCommunityId = chat?.linkedCommunityId;
   const isLinkedCommunityCollapsedSelector = useMemo(() => {
@@ -222,10 +220,6 @@ const useChatContextActions = ({
       return compact([actionOpenInNewTab, actionQuickPreview]);
     }
 
-    const actionArchive: MenuItemContextAction = isChatArchived(chat)
-      ? { title: lang('Unarchive'), icon: 'unarchive', handler: () => toggleChatArchived({ id: chat.id }) }
-      : { title: lang('Archive'), icon: 'archive', handler: () => toggleChatArchived({ id: chat.id }) };
-
     const actionHide: MenuItemContextAction = isHidden
       ? { title: lang('ChatListContextUnhide'), icon: 'eye', handler: () => unhideChat({ chatId: chat.id }) }
       : { title: lang('ChatListContextHide'), icon: 'eye-crossed', handler: () => hideChat({ chatId: chat.id }) };
@@ -235,7 +229,6 @@ const useChatContextActions = ({
       ? { title: lang('ReportPeerReport'), icon: 'flag', handler: handleReport } satisfies MenuItemContextAction
       : undefined;
 
-    const isInFolder = folderId !== undefined;
     const canManageListPlacement = !(isInCommunityPanel && isLinkedCommunityCollapsed);
 
     return compact<MenuItemContextAction>([
@@ -246,7 +239,6 @@ const useChatContextActions = ({
       actionMarkAsUnread,
       canManageListPlacement && actionPin,
       !isSelf && actionMute,
-      !isSelf && !isServiceNotifications && !isInFolder && canManageListPlacement && actionArchive,
       !isSelf && canManageListPlacement && actionHide,
       actionReport,
       actionDelete,
@@ -254,7 +246,7 @@ const useChatContextActions = ({
   }, [
     chat, isPreview, lang, isSavedDialog, isResolvedPinned, deleteTitle, handleDelete, canChangeFolder,
     handleChatFolderChange, isMuted, handleUnmute, handleMute, isInSearch, chatReadState, topicsReadStates,
-    handleReport, user, folderId, isSelf, isServiceNotifications, currentUserId, isInCommunityPanel,
+    handleReport, user, folderId, isSelf, currentUserId, isInCommunityPanel,
     isLinkedCommunityCollapsed, isHidden,
   ]);
 

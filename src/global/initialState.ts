@@ -106,7 +106,7 @@ export const INITIAL_SHARED_STATE: SharedState = {
     messageSendKeyCombo: 'enter',
     keyboardShortcuts: {},
     shouldReplaceTextShortcuts: true,
-    performance: PREFERS_REDUCED_MOTION ? INITIAL_PERFORMANCE_STATE_MIN : INITIAL_PERFORMANCE_STATE_MED,
+    performance: PREFERS_REDUCED_MOTION ? INITIAL_PERFORMANCE_STATE_MIN : INITIAL_PERFORMANCE_STATE_MAX,
     shouldSkipBrowserCloseConfirmation: false,
     language: 'en',
     timeFormat: '24h',

@@ -1,22 +1,16 @@
 import { memo, useEffect } from '../../../lib/teact/teact';
 import { getActions, withGlobal } from '../../../global';
 
-import type { ApiStarsAmount, ApiTonAmount } from '../../../api/types';
 import { SettingsScreens } from '../../../types';
 
-import {
-  FAQ_URL, MIN_SHOWN_WALLET_NANOS, PRIVACY_URL, TON_CURRENCY_CODE,
-} from '../../../config';
-import { formatStarsAmount } from '../../../global/helpers/payments';
+import { MIN_SHOWN_WALLET_NANOS } from '../../../config';
 import {
   selectIsCurrentUserFrozen,
-  selectIsGiveawayGiftsPurchaseAvailable,
-  selectIsPremiumPurchaseBlocked,
   selectIsWalletAvailable,
 } from '../../../global/selectors';
 import { IS_ANDROID, IS_IOS } from '../../../util/browser/windowEnvironment';
 import buildClassName from '../../../util/buildClassName';
-import { formatStarsAsIcon, formatTonAsIcon, formatTonNumber } from '../../../util/localization/format';
+import { formatTonAsIcon, formatTonNumber } from '../../../util/localization/format';
 
 import useAppLayout from '../../../hooks/useAppLayout';
 import useHistoryBack from '../../../hooks/useHistoryBack';
@@ -37,38 +31,25 @@ type OwnProps = {
 type StateProps = {
   sessionCount: number;
   currentUserId?: string;
-  canBuyPremium?: boolean;
-  isGiveawayAvailable?: boolean;
   isWalletAvailable?: boolean;
   isCurrentUserFrozen?: boolean;
   walletBalance?: bigint;
-  starsBalance?: ApiStarsAmount;
-  tonBalance?: ApiTonAmount;
 };
 
 const SettingsMain = ({
   isActive,
   currentUserId,
   sessionCount,
-  canBuyPremium,
-  isGiveawayAvailable,
   isWalletAvailable,
   isCurrentUserFrozen,
   walletBalance,
-  starsBalance,
-  tonBalance,
   onReset,
 }: OwnProps & StateProps) => {
   const {
     loadMoreProfilePhotos,
     loadWalletState,
-    openPremiumModal,
-    openUrl,
-    openGiftRecipientPicker,
-    openStarsBalanceModal,
     openWalletModal,
     openSettingsScreen,
-    openSettingsConfirmation,
   } = getActions();
 
   const lang = useLang();
@@ -234,79 +215,6 @@ const SettingsMain = ({
             testId="settings-sessions"
           />
         </Island>
-
-        <Island>
-          {canBuyPremium && (
-            <Row
-              before={<RowIcon name="star" color="premium" />}
-              title={lang('TelegramPremium')}
-              dividerInset={RowDividerInset.IconCompact}
-              onClick={() => openPremiumModal()}
-              testId="settings-premium"
-            />
-          )}
-
-          <Row
-            before={<RowIcon name="stars-filled" color="orange" />}
-            title={lang('MenuStars')}
-            after={Boolean(starsBalance) && (
-              <span className="settings-item__current-value">
-                {formatStarsAsIcon(lang, formatStarsAmount(lang, starsBalance), {
-                  asFont: true,
-                  withIconLast: true,
-                  className: styles.balanceStar,
-                })}
-              </span>
-            )}
-            dividerInset={RowDividerInset.IconCompact}
-            onClick={() => openStarsBalanceModal({})}
-          />
-
-          <Row
-            before={<RowIcon name="earnings" color="blue" />}
-            title={lang('GramEarnings')}
-            after={Boolean(tonBalance) && (
-              <span className="settings-item__current-value">
-                {formatTonAsIcon(lang, tonBalance.amount, {
-                  withIconLast: true,
-                  className: styles.balanceGem,
-                })}
-              </span>
-            )}
-            dividerInset={RowDividerInset.IconCompact}
-            onClick={() => openStarsBalanceModal({ currency: TON_CURRENCY_CODE })}
-          />
-
-          {isGiveawayAvailable && (
-            <Row
-              before={<RowIcon name="gift-filled" color="orange" />}
-              title={lang('MenuSendGift')}
-              dividerInset={RowDividerInset.IconCompact}
-              onClick={() => openGiftRecipientPicker()}
-            />
-          )}
-        </Island>
-
-        <Island>
-          <Row
-            before={<RowIcon name="support-filled" color="red" />}
-            title={lang('AskAQuestion')}
-            dividerInset={RowDividerInset.IconCompact}
-            onClick={() => openSettingsConfirmation({ confirmation: 'askQuestion' })}
-          />
-          <Row
-            before={<RowIcon name="help-filled" color="blue" />}
-            title={lang('MenuTelegramFaq')}
-            dividerInset={RowDividerInset.IconCompact}
-            onClick={() => openUrl({ url: FAQ_URL })}
-          />
-          <Row
-            before={<RowIcon name="privacy-policy-filled" color="green" />}
-            title={lang('MenuPrivacyPolicy')}
-            dividerInset={RowDividerInset.IconCompact}
-            onClick={() => openUrl({ url: PRIVACY_URL })}
-          />
-        </Island>
       </div>
     </div>
   );
@@ -315,20 +223,13 @@ const SettingsMain = ({
 export default memo(withGlobal<OwnProps>(
   (global): Complete<StateProps> => {
     const { currentUserId } = global;
-    const isGiveawayAvailable = selectIsGiveawayGiftsPurchaseAvailable(global);
-    const starsBalance = global.stars?.balance;
-    const tonBalance = global.ton?.balance;
 
     return {
       sessionCount: global.activeSessions.orderedHashes.length,
       currentUserId,
-      canBuyPremium: !selectIsPremiumPurchaseBlocked(global),
-      isGiveawayAvailable,
       isWalletAvailable: selectIsWalletAvailable(global),
       isCurrentUserFrozen: selectIsCurrentUserFrozen(global),
       walletBalance: global.wallet?.state?.balance,
-      starsBalance,
-      tonBalance,
     };
   },
 )(SettingsMain));

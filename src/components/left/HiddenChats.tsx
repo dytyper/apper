@@ -4,11 +4,13 @@ import { withGlobal } from '../../global';
 import type { FolderEditDispatch } from '../../hooks/reducers/useFoldersReducer';
 
 import { selectHiddenChatsFolder } from '../../global/selectors/hiddenChats';
+import { selectStoryRibbonPeerIds } from '../../global/selectors/storyRibbon';
 
 import useForumPanelRender from '../../hooks/useForumPanelRender';
 import useHistoryBack from '../../hooks/useHistoryBack';
 import useLang from '../../hooks/useLang';
 
+import StoryRibbon from '../story/StoryRibbon';
 import Button from '../ui/Button';
 import ChatList from './main/ChatList';
 import ForumPanel from './main/forum/ForumPanel';
@@ -25,12 +27,14 @@ type OwnProps = {
 
 type StateProps = {
   folderId?: number;
+  hasHiddenStories: boolean;
 };
 
 const HiddenChats = ({
   isActive,
   isForumPanelOpen,
   folderId,
+  hasHiddenStories,
   foldersDispatch,
   onReset,
   onTopicSearch,
@@ -42,10 +46,10 @@ const HiddenChats = ({
     onBack: onReset,
   });
 
-  // The folder is deleted with its last chat, leaving nothing to show
+  // The folder is deleted with its last chat, leaving nothing to show once no hidden stories remain either
   useEffect(() => {
-    if (isActive && folderId === undefined) onReset();
-  }, [isActive, folderId, onReset]);
+    if (isActive && folderId === undefined && !hasHiddenStories) onReset();
+  }, [isActive, folderId, hasHiddenStories, onReset]);
 
   const {
     shouldRenderForumPanel, handleForumPanelAnimationEnd,
@@ -65,6 +69,7 @@ const HiddenChats = ({
         />
         <h3>{lang('HiddenChats')}</h3>
       </div>
+      {hasHiddenStories && <StoryRibbon isArchived />}
       <div className={styles.chatListWrapper}>
         {folderId !== undefined && (
           <ChatList
@@ -91,5 +96,6 @@ const HiddenChats = ({
 export default memo(withGlobal<OwnProps>(
   (global): Complete<StateProps> => ({
     folderId: selectHiddenChatsFolder(global)?.id,
+    hasHiddenStories: Boolean(selectStoryRibbonPeerIds(global, true).length),
   }),
 )(HiddenChats));

@@ -10,7 +10,6 @@ import { LeftColumnContent, SettingsScreens } from '../../../types';
 import {
   selectCanSetPasscode,
   selectCurrentMessageList,
-  selectIsCurrentUserPremium,
   selectIsForumPanelOpen,
   selectTabState,
   selectTheme,
@@ -37,7 +36,6 @@ import Button from '../../ui/Button';
 import SearchInput from '../../ui/SearchInput';
 import ShowTransition from '../../ui/ShowTransition';
 import ConnectionStatusOverlay from '../ConnectionStatusOverlay';
-import StatusButton from './StatusButton';
 
 import './LeftMainHeader.scss';
 
@@ -59,7 +57,7 @@ type StateProps = {
   searchDate?: number;
   theme: ThemeKey;
   isMessageListOpen: boolean;
-  isCurrentUserPremium?: boolean;
+  currentUserId?: string;
   isConnectionStatusMinimized?: boolean;
   areChatsLoaded?: boolean;
   hasPasscode?: boolean;
@@ -79,7 +77,7 @@ const LeftMainHeader = ({
   isClosingSearch,
   searchQuery,
   isLoading,
-  isCurrentUserPremium,
+  currentUserId,
   shouldSkipTransition,
   globalSearchChatId,
   searchDate,
@@ -105,6 +103,7 @@ const LeftMainHeader = ({
     openSettingsScreen,
     searchMessagesGlobal,
     closeForumPanel,
+    openChat,
   } = getActions();
 
   const lang = useLang();
@@ -188,6 +187,10 @@ const LeftMainHeader = ({
 
   const handleLockScreen = useLastCallback(() => {
     lockScreen();
+  });
+
+  const handleOpenSavedMessages = useLastCallback(() => {
+    openChat({ id: currentUserId, shouldReplaceHistory: true });
   });
 
   const handleSearchEnter = useLastCallback(() => {
@@ -284,7 +287,18 @@ const LeftMainHeader = ({
             canShow={withStoryToggler}
           />
         </SearchInput>
-        {isCurrentUserPremium && <StatusButton />}
+        {currentUserId && (
+          <Button
+            round
+            ripple={!isMobile}
+            size="smaller"
+            color="translucent"
+            ariaLabel={lang('SavedMessages')}
+            onClick={handleOpenSavedMessages}
+            className="extra-spacing"
+            iconName="saved-messages"
+          />
+        )}
         {hasPasscode && (
           <Button
             round
@@ -293,7 +307,6 @@ const LeftMainHeader = ({
             color="translucent"
             ariaLabel={lockScreenLabel}
             onClick={handleLockScreen}
-            className={buildClassName(!isCurrentUserPremium && 'extra-spacing')}
             iconName="unlock"
           />
         )}
@@ -337,7 +350,7 @@ export default memo(withGlobal<OwnProps>(
       isFetchingDifference,
       isMessageListOpen: Boolean(selectCurrentMessageList(global)),
       isConnectionStatusMinimized,
-      isCurrentUserPremium: selectIsCurrentUserPremium(global),
+      currentUserId: global.currentUserId,
       areChatsLoaded: Boolean(global.chats.listIds.active),
       hasPasscode: Boolean(global.passcode.hasPasscode),
       canSetPasscode: selectCanSetPasscode(global),

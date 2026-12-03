@@ -34,6 +34,9 @@ type OwnProps = {
   onReset: () => void;
 };
 
+// Apper offers only Russian, Uzbek and English, while languages added by a link are still listed among saved ones
+const APPER_LANG_CODES = new Set(['ru', 'uz', 'en']);
+
 type StateProps = {
   isCurrentUserPremium: boolean;
 } & Pick<AccountSettings, 'canTranslate' | 'canTranslateChats' | 'doNotTranslate'>
@@ -107,7 +110,7 @@ const SettingsLanguage = ({
     const currentLangCode = (window.navigator.language || 'en').toLowerCase();
     const shortLangCode = currentLangCode.substr(0, 2);
 
-    return languages.map(({ langCode, nativeName, name }) => ({
+    return languages.filter(({ langCode }) => APPER_LANG_CODES.has(langCode)).map(({ langCode, nativeName, name }) => ({
       value: langCode,
       label: nativeName,
       subLabel: name,

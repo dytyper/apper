@@ -9,6 +9,7 @@ import {
 import { selectChat } from './chats';
 import { selectCanForwardMessage } from './messages';
 import { selectPeer } from './peers';
+import { selectAreStoriesHidden, selectStoryRibbonPeerIds } from './storyRibbon';
 import { selectTabState } from './tabs';
 
 export function selectCurrentViewedStory<T extends GlobalState>(
@@ -116,8 +117,7 @@ export function selectStoryListForViewer<T extends GlobalState>(
       : undefined;
   }
 
-  const { orderedPeerIds: { active, archived } } = global.stories;
-  const orderedPeerIds = (peer.areStoriesHidden ? archived : active) ?? [];
+  const orderedPeerIds = selectStoryRibbonPeerIds(global, selectAreStoriesHidden(global, peerId));
   const peerIds: string[] = [];
   const storyIdsByPeerId: Record<string, number[]> = {};
 

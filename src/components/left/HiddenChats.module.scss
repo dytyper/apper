@@ -2,6 +2,8 @@
 
 .root {
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   height: 100%;
 
   @include mixins.without-glass {
@@ -16,5 +18,6 @@
 
 .chatListWrapper {
   position: relative;
-  height: calc(100% - var(--column-header-height));
+  flex: 1;
+  min-height: 0;
 }

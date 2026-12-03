@@ -31,7 +31,6 @@ import styles from './StoryRibbon.module.scss';
 
 interface OwnProps {
   peer: ApiPeer;
-  isArchived?: boolean;
   stealthModeActiveUntil?: number;
   upload?: StoryUpload;
 }
@@ -39,7 +38,7 @@ interface OwnProps {
 const STEALTH_MODE_NOTIFICATION_DURATION = 1000;
 
 function StoryRibbonButton({
-  peer, isArchived, stealthModeActiveUntil, upload,
+  peer, stealthModeActiveUntil, upload,
 }: OwnProps) {
   const {
     openChat,
@@ -55,6 +54,8 @@ function StoryRibbonButton({
   } = getActions();
 
   const lang = useLang();
+  // Apper shows stories of hidden chats among hidden ones, while the menu toggles the server state
+  const areStoriesHidden = Boolean(peer.areStoriesHidden);
   const ref = useRef<HTMLDivElement>();
 
   const isSelf = 'isSelf' in peer && peer.isSelf;
@@ -123,7 +124,7 @@ function StoryRibbonButton({
   });
 
   const handleArchivePeer = useLastCallback(() => {
-    toggleStoriesHidden({ peerId: peer.id, isHidden: !isArchived });
+    toggleStoriesHidden({ peerId: peer.id, isHidden: !areStoriesHidden });
   });
 
   const handleAddStory = useLastCallback(() => {
@@ -283,9 +284,9 @@ function StoryRibbonButton({
               )}
               <MenuItem
                 onClick={handleArchivePeer}
-                icon={isArchived ? 'unarchive' : 'archive'}
+                icon={areStoriesHidden ? 'unarchive' : 'archive'}
               >
-                {lang(isArchived ? 'StoryMenuUnarchivePeer' : 'StoryMenuArchivePeer')}
+                {lang(areStoriesHidden ? 'StoryMenuUnarchivePeer' : 'StoryMenuArchivePeer')}
               </MenuItem>
             </>
           )}
